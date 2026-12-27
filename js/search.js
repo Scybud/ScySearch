@@ -9,6 +9,7 @@ import {
   renderIndexedPanel,
 } from "./results.js";
 import { TRENDING } from "./trending.js";
+import { checkScySearchAccess, showScySearchBlocked } from "./age-gate.js";
 
 export function goHome() {
   dom.resultsWrap.classList.remove("show");
@@ -26,6 +27,13 @@ export function feelingLucky() {
 export async function runSearch(query, tab = "all") {
   query = (query || "").trim();
   if (!query) return;
+
+  // No query leaves the browser before the age check passes.
+  const access = await checkScySearchAccess();
+  if (access !== "allowed") {
+    showScySearchBlocked(access);
+    return;
+  }
 
   resetForNewSearch(query);
   state.tab = tab;
